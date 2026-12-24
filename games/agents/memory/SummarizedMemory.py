@@ -237,10 +237,15 @@ class SummarizedMemory(MemoryBase):
                     f"but got {type(msg)}.",
                 )
 
-        if not allow_duplicates:
-            existing_ids = [_.id for _ in self.content]
-            memories = [_ for _ in memories if _.id not in existing_ids]
-        self.content.extend(memories)
+        if allow_duplicates:
+            self.content.extend(memories)
+            return
+
+        seen_ids = {msg.id for msg in self.content}
+        for msg in memories:
+            if msg.id not in seen_ids:
+                self.content.append(msg)
+                seen_ids.add(msg.id)
 
     async def get_memory(self) -> list[Msg]:
         """Get the memory content with automatic summarization.
