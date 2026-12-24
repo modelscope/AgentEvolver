@@ -382,7 +382,12 @@ class SelfContextClipCMT(LinearThinkCMT):
                 ## match latest_llm_interaction_socket_additional and match self.full_context
                 from_uuid = None
                 for ext_msg in this_interaction:
-                    if message_id in ext_msg.content_for_future:
+                    # A response may mention another turn's ID in its body.
+                    header = re.match(
+                        r"\[(?:Environment|Assistant) Response, id=((?:ER|AR)\d{3})\]",
+                        ext_msg.content_for_future,
+                    )
+                    if header and header.group(1) == message_id:
                         from_uuid = ext_msg.build_from_uuid
                         break
                 if from_uuid is None:
