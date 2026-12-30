@@ -68,7 +68,9 @@ def het_compute_token_on_off_policy_loss(
         cliprange_low (float, optional): Lower bound for the clipping range.
         cliprange_high (float, optional): Upper bound for the clipping range.
         off_cliprange_high (float, optional): Upper bound for the off-policy clipping range.
-        clip_ratio_c (float, optional): Constant used in the clipping mechanism.
+        clip_ratio_c (float, optional): Lower-bound clipping factor for Dual-Clip PPO
+            (Ye et al., "Mastering Complex Control in MOBA Games with Deep Reinforcement Learning",
+            AAAI 2020, https://arxiv.org/abs/1912.09729). Defaults to 3.0.
         loss_agg_mode (str, optional): Mode for aggregating the losses. Defaults to "token-mean".
 
     Returns:
