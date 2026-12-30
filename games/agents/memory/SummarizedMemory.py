@@ -192,6 +192,8 @@ class SummarizedMemory(MemoryBase):
         """
         if isinstance(index, int):
             index = [index]
+        else:
+            index = list(index)
 
         invalid_index = [_ for _ in index if 0 > _ or _ >= len(self.content)]
 
