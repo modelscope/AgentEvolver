@@ -67,6 +67,7 @@ from agentevolver.utils.tracking import ValidationGenerationsLogger
 from agentevolver.module.adv_processor.adca_grpo_pipeline import apply_adca_grpo
 
 from agentevolver.module.exp_manager.exp_manager import ExperienceManager
+from agentevolver.module.trainer.rollout_batch import union_gen_batch_via_task_id
 
 
 def parse_reward_from_dataproto(data: DataProto, return_dict=False) -> dict | torch.Tensor:
@@ -133,26 +134,6 @@ def create_rl_sampler(data_config, dataset):
         sampler = SequentialSampler(data_source=dataset)
 
     return sampler
-
-def union_gen_batch_via_task_id(tasks, batch: DataProto, gen_batch_output: DataProto):
-    """
-    Merges the `gen_batch_output` with the `batch` based on the `task_id`.
-
-    Args:
-        tasks (list): A list of task objects, each containing a `task_id`.
-        batch (DataProto): The original batch of data.
-        gen_batch_output (DataProto): The generated batch output that needs to be merged.
-
-    Returns:
-        DataProto: The final merged batch.
-    """
-    map_task_id_to_index = {t.task_id:i for i, t in enumerate(tasks)}  # ⭐ Create a mapping from task_id to its index in tasks
-    gen_task_task_ids = gen_batch_output.non_tensor_batch['task_ids']
-    indices = [map_task_id_to_index[tid] for tid in gen_task_task_ids]
-    batch_extend = batch.select_idxs(indices)
-    batch_final = batch_extend.union(gen_batch_output)  # ⭐ Merge the selected part of the batch with the gen_batch_output
-    return batch_final
-
 
 def compute_grpo_outcome_advantage(
     token_level_rewards: torch.Tensor,
